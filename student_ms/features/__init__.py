@@ -9,4 +9,5 @@ creating the two files and appending the module name below -- exactly what the
 MODULES: list[str] = [
     "overview",       # dashboard indicators and health check
     "us01_students",  # US01 -- register a student
+    "us05_courses",   # US05 -- manage courses
 ]
