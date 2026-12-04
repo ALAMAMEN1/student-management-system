@@ -10,4 +10,5 @@ MODULES: list[str] = [
     "overview",       # dashboard indicators and health check
     "us01_students",  # US01 -- register a student
     "us05_courses",   # US05 -- manage courses
+    "us03_grades",    # US03 -- add grades
 ]
