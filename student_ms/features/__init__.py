@@ -12,4 +12,5 @@ MODULES: list[str] = [
     "us05_courses",   # US05 -- manage courses
     "us03_grades",    # US03 -- add grades
     "us04_transcripts",  # US04 -- view grades
+    "us02_edit_student",  # US02 -- modify a student
 ]
