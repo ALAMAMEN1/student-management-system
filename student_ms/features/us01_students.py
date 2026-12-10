@@ -38,9 +38,26 @@ def _student(conn: sqlite3.Connection, student_id: int) -> dict:
 
 
 def list_students(conn, params, query, body):
+    keyword = (first(query, "q") or "").strip()
+    where = ""
+    values: list[str] = []
+    if keyword:
+        # LIKE wildcards typed by the user are searched literally.
+        term = keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{term}%"
+        where = (
+            " WHERE (s.first_name LIKE ? ESCAPE '\\' COLLATE NOCASE"
+            "     OR s.last_name  LIKE ? ESCAPE '\\' COLLATE NOCASE"
+            "     OR s.first_name || ' ' || s.last_name LIKE ? ESCAPE '\\' COLLATE NOCASE"
+            "     OR s.student_no LIKE ? ESCAPE '\\' COLLATE NOCASE"
+            "     OR s.email      LIKE ? ESCAPE '\\' COLLATE NOCASE"
+            "     OR s.program    LIKE ? ESCAPE '\\' COLLATE NOCASE)"
+        )
+        values = [pattern] * 6
     rows = conn.execute(
-        SELECT_STUDENT + " GROUP BY s.id"
-        " ORDER BY s.last_name COLLATE NOCASE, s.first_name COLLATE NOCASE"
+        SELECT_STUDENT + where + " GROUP BY s.id"
+        " ORDER BY s.last_name COLLATE NOCASE, s.first_name COLLATE NOCASE",
+        values,
     ).fetchall()
     return 200, {"students": [dict(row) for row in rows], "total": len(rows)}
 
