@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the unit tests
+        run: python3 -m unittest discover -t . -s tests -v
+      - name: Smoke-test the server
+        run: |
+          python3 run.py --port 8081 &
+          sleep 2
+          curl --fail http://127.0.0.1:8081/api/health
+          curl --fail "http://127.0.0.1:8081/api/students?q=boudjemaa"
